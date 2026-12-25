@@ -1,0 +1,27 @@
+name: Build Trends APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/build.yml
+      - trends-android-source.zip
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          unzip -q trends-android-source.zip -d trends-android
+          bash trends-android/build-apk.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: trends-android/out/Trends.apk
+          archive: false
+          
